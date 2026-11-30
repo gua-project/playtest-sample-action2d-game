@@ -1,5 +1,7 @@
 # Gua Playtest への接続情報（E2E未実行）
 
+「配送開始後のセーブとロード」の実行手順は [README](../README.md) を参照する。以下は追加の検証項目と作成時点の引継ぎ記録だ。
+
 この文書は引継ぎ資料であり、PlaytestのScenario/Environmentとしてvalidate済みのファイルでも実行runnerでもない。承認済みPlaytest契約に沿う正式ファイル・engine fixtureとの接続はPlaytest側で行う。まだ存在しない実行機能をこのrepoで代替しない。
 
 ## 固定対象

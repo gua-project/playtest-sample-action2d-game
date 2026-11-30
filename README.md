@@ -87,3 +87,17 @@ dotnet test tests/dotnet/Factory.Regression.Tests.csproj --no-restore --filter T
 | [docs/design.md](docs/design.md) | ゲーム固有の設計判断と既知バグ |
 
 実行ごとの結果は [PRの検証結果](https://github.com/gua-project/playtest-sample-action2d-game/pull/2/checks)、過去buildと証拠の対応は [PRの保存記録](https://github.com/gua-project/playtest-sample-action2d-game/pull/2#issuecomment-6494357576) を参照してください。未実施の EXE・画像・探索・人間操作検証をモデルテストの成功で代用しません。音は仮素材段階では実装していないため、音による判断・音質は対象外です。3本のサンプルでゲーム QA 全般の網羅は主張しません。
+
+## Gua Playtest で「配送開始後のセーブとロード」を実行する
+
+> Gua Playtest の記録・再生機能はまだ実装途中です。以下の固定シナリオは実行できますが、ゲーム本編を通して記録したプレイを次のビルドで再生し、回帰テストできるところまでは設定できていません。
+
+日本語タイトルから配送を開始し、一時停止して保存する。タイトルへリセットした後にロードし、`LOADED` と「一時停止」が同時に表示されれば合格だ。固定時計（--fixed-clock）でゲームの時間を停止し、メニューを操作する。
+
+Windows の Gua Playtest Runner にプロファイル `factory-restore` を登録する。Runner がジョブで指定されたプロファイルを選び、ゲームを起動する。
+
+1. [Scenario](playtest/scenario.json) を Runner 管理下の設定ディレクトリに配置する。配布物の `sample-build-manifest.json` と照合し、`DeliveryFactory.exe` と同梱の Gua DLL の SHA256 を確認する。
+2. 専用の作業ディレクトリと、その中に `appdata`、`save`、`runs` を用意する。[Environment テンプレート](playtest/environment.template.json) を作業ディレクトリに `environment.json` として保存し、`buildId` を `sha256-<EXEの小文字SHA256>` に設定する。
+3. [Runner プロファイルのひな形](playtest/profiles.template.json) の `<CONFIG>`、`<GAME>`、`<RUN>` をそれぞれ設定・配布物・作業ディレクトリの絶対パスに、`<SHA256>` を同じEXEの小文字SHA256に置換する。このプロファイルを Runner 側の `profiles.json` に追加し、`headless --connect` の `--profiles` で指定する。反映には Runner の再起動が必要だ。
+
+Runner はジョブを受け取ると登録済みの引数をそのまま使う。別の実行に保存データを持ち越したくない場合は、新しい作業ディレクトリを割り当てる。RunResult と Trace はその中の `runs/` に保存される。[Gua Playtest の Runner 設定](https://github.com/gua-project/gua-playtest/blob/main/docs/cli.md)

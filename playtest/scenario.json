@@ -1,0 +1,126 @@
+{
+  "kind": "scenario",
+  "schemaVersion": 1,
+  "scenarioId": "sample.factory.restore",
+  "definitionVersion": "v1",
+  "name": "配送開始後のセーブとロード",
+  "setup": {
+    "kind": "all",
+    "conditions": [
+      {
+        "kind": "assertion",
+        "read": {
+          "target": {
+            "source": "ui",
+            "selector": {
+              "id": {
+                "value": "start"
+              }
+            }
+          },
+          "region": "standard",
+          "field": "visible",
+          "valueType": {
+            "type": "bool"
+          }
+        },
+        "quantifier": "one",
+        "operator": "equals",
+        "expected": {
+          "type": "bool",
+          "value": true
+        }
+      },
+      {
+        "kind": "assertion",
+        "read": {
+          "target": {
+            "source": "ui",
+            "selector": {
+              "role": {
+                "value": "text"
+              },
+              "visible": true
+            }
+          },
+          "region": "standard",
+          "field": "text",
+          "valueType": {
+            "type": "string"
+          }
+        },
+        "quantifier": "any",
+        "operator": "equals",
+        "expected": {
+          "type": "string",
+          "value": "工場へようこそ"
+        }
+      }
+    ]
+  },
+  "goal": {
+    "objective": "日本語タイトルから配送を開始し、一時停止して保存する。タイトルへリセットした後にロードし、`LOADED` と「一時停止」が同時に表示されれば合格だ。固定時計（--fixed-clock）でゲームの時間を停止し、メニューを操作する。",
+    "success": {
+      "kind": "all",
+      "conditions": [
+        {
+          "kind": "assertion",
+          "read": {
+            "target": {
+              "source": "ui",
+              "selector": {
+                "role": {
+                  "value": "text"
+                },
+                "visible": true
+              }
+            },
+            "region": "standard",
+            "field": "text",
+            "valueType": {
+              "type": "string"
+            }
+          },
+          "quantifier": "any",
+          "operator": "equals",
+          "expected": {
+            "type": "string",
+            "value": "一時停止"
+          }
+        },
+        {
+          "kind": "assertion",
+          "read": {
+            "target": {
+              "source": "ui",
+              "selector": {
+                "role": {
+                  "value": "text"
+                },
+                "visible": true
+              }
+            },
+            "region": "standard",
+            "field": "text",
+            "valueType": {
+              "type": "string"
+            }
+          },
+          "quantifier": "any",
+          "operator": "contains",
+          "expected": {
+            "type": "string",
+            "value": "\nLOADED"
+          }
+        }
+      ]
+    }
+  },
+  "constraints": {
+    "allowedActionIds": [
+      "click"
+    ],
+    "maxActions": 5,
+    "maxDurationMilliseconds": 90000
+  }
+}
