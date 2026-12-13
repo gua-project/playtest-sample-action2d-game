@@ -21,14 +21,14 @@ try {
     }
     # Public test SDK packages intentionally contain Development/remote-ON natives.
     foreach ($id in @('gua.core','gua.testing','gua.testing.godot')) {
-        [xml]$metadata = Get-Content (Join-Path $env:NUGET_PACKAGES "$id/1.2.0/$id.nuspec") -Raw
+        [xml]$metadata = Get-Content (Join-Path $env:NUGET_PACKAGES "$id/1.5.4/$id.nuspec") -Raw
         $repository = $metadata.SelectSingleNode('//*[local-name()="repository"]')
-        if ($repository.commit -ne '2e12fb3cfdf822418f349515027d6f620c5ee63b') { throw "Unexpected NuGet source: $id" }
+        if ($repository.commit -ne 'cb3e80c16a29e346d989b60518e0b53fe2c8b302') { throw "Unexpected NuGet source: $id" }
     }
-    $native = Join-Path $env:NUGET_PACKAGES 'gua.core/1.2.0/runtimes/win-x64/native'
+    $native = Join-Path $env:NUGET_PACKAGES 'gua.core/1.5.4/runtimes/win-x64/native'
     $manifest = Get-Content (Join-Path $native 'gua-core-build-manifest.json') -Raw | ConvertFrom-Json
     if ($manifest.build.flavor -ne 'development' -or $manifest.build.remoteEnabled -ne $true -or
-        $manifest.build.remotePermissionCeiling -ne 'debug' -or $manifest.build.sourceCommit -ne '2e12fb3cfdf822418f349515027d6f620c5ee63b') { throw 'Unexpected NuGet compiled build manifest' }
+        $manifest.build.remotePermissionCeiling -ne 'debug' -or $manifest.build.sourceCommit -ne 'cb3e80c16a29e346d989b60518e0b53fe2c8b302') { throw 'Unexpected NuGet compiled build manifest' }
     $coreEntry = @($manifest.files | Where-Object path -eq 'gua.dll')
     if ($coreEntry.Count -ne 1 -or (Get-FileHash (Join-Path $native 'gua.dll')).Hash.ToLowerInvariant() -ne $coreEntry[0].sha256) { throw 'NuGet core native hash mismatch' }
     $results = 'output/source-regression-results/' + (Get-Date -Format 'yyyyMMddTHHmmssfff')

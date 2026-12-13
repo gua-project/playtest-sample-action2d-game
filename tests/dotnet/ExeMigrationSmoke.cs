@@ -45,14 +45,14 @@ public sealed class ExeMigrationSmoke
             {
                 if (File.Exists(log)) startup = ReadLog();
                 Assert.That(startup, Does.Not.Contain("ERROR:"));
-                if (startup.Contains("FACTORY_READY bridge=ws://127.0.0.1:18245 gua=1.2.0 fixed_clock=false")) break;
+                if (startup.Contains("FACTORY_READY bridge=ws://127.0.0.1:18245 gua=1.5.4 fixed_clock=false")) break;
                 await Task.Delay(20);
             }
             Assert.That(process.HasExited, Is.False, "Owned EXE exited before connection");
-            Assert.That(startup, Does.Contain("FACTORY_READY bridge=ws://127.0.0.1:18245 gua=1.2.0 fixed_clock=false"));
+            Assert.That(startup, Does.Contain("FACTORY_READY bridge=ws://127.0.0.1:18245 gua=1.5.4 fixed_clock=false"));
             using var client = new GuaWebSocketContext("ws://127.0.0.1:18245");
             client.WaitUntilAvailable(TimeSpan.FromSeconds(10));
-            Assert.That(client.GetVersion().GodotPluginVersion, Is.EqualTo("1.2.0"));
+            Assert.That(client.GetVersion().GodotPluginVersion, Is.EqualTo("1.5.4"));
             await Task.Delay(100);
             var node = await GuaAssertions.Query(client).ById("start").ResolveAsync();
             node.ToBeVisible().ToBeEnabled();

@@ -27,7 +27,7 @@ internal sealed class SourceScene : IDisposable
             Assert.That(native.RootElement.GetProperty("flavor").GetString(), Is.EqualTo("development"));
             Assert.That(native.RootElement.GetProperty("remoteEnabled").GetBoolean(), Is.True);
             Assert.That(native.RootElement.GetProperty("remotePermissionCeiling").GetString(), Is.EqualTo("debug"));
-            Assert.That(native.RootElement.GetProperty("sourceCommit").GetString(), Is.EqualTo("2e12fb3cfdf822418f349515027d6f620c5ee63b"));
+            Assert.That(native.RootElement.GetProperty("sourceCommit").GetString(), Is.EqualTo("cb3e80c16a29e346d989b60518e0b53fe2c8b302"));
         }
         Directory = directory;
         System.IO.Directory.CreateDirectory(directory);
@@ -55,9 +55,9 @@ internal sealed class SourceScene : IDisposable
             Client = new GuaWebSocketContext($"ws://127.0.0.1:{Port}");
             Client.WaitUntilAvailable(TimeSpan.FromSeconds(10));
             var version = Client.GetVersion();
-            Assert.That(version.CoreVersion, Is.EqualTo("1.2.0"));
-            Assert.That(version.RuntimeVersion, Is.EqualTo("1.2.0"));
-            Assert.That(version.GodotPluginVersion, Is.EqualTo("1.2.0"));
+            Assert.That(version.CoreVersion, Is.EqualTo("1.5.4"));
+            Assert.That(version.RuntimeVersion, Is.EqualTo("1.5.4"));
+            Assert.That(version.GodotPluginVersion, Is.EqualTo("1.5.4"));
             Published(Client.GetContextStatus().SessionEpoch).GetAwaiter().GetResult();
             Assert.That(State().GetProperty("seed").GetInt64(), Is.EqualTo(112));
             input = Client.CreateGuardedDispatchSession();
