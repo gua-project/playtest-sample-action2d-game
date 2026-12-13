@@ -28,7 +28,7 @@ try {
         $identity = $identityLines[0].Substring('FACTORY_GUA_BUILD_INFO='.Length) | ConvertFrom-Json
         if ($identity.schemaVersion -ne 1 -or $identity.flavor -ne 'development' -or $identity.configuration -ne 'Release' -or
             $identity.remoteEnabled -ne $true -or $identity.remotePermissionCeiling -ne 'debug' -or
-            $identity.sourceCommit -ne '2e12fb3cfdf822418f349515027d6f620c5ee63b' -or $identity.buildId -ne $identity.sourceCommit -or
+            $identity.sourceCommit -ne 'cb3e80c16a29e346d989b60518e0b53fe2c8b302' -or $identity.buildId -ne $identity.sourceCommit -or
             'websocket' -notin $identity.transports) { throw 'Unexpected compiled Gua variant/source identity' }
         $package = Split-Path -Parent $Executable
         $dll = Join-Path $package 'gua_godot.windows.release.x86_64.dll'
@@ -40,7 +40,7 @@ try {
         # This sample manifest records observed identity and hashes. It is not an
         # upstream Gua distribution manifest or a Playtest Run/Trace attestation.
         [ordered]@{ schemaVersion = 1; purpose = 'QA sample using public Development remote-ON SDK';
-            guaVersion = '1.2.0'; addonArchiveSha256 = 'effcad4cfc6083528bee4e469e171047cd9d2d49547a09d16be04845fcda7873';
+            guaVersion = '1.5.4'; addonArchiveSha256 = 'bb5091fe455e6c8c877dba5876451699881b0d310ae518acbd468c6dcea5ed56';
             gameCommit = (git -C $root rev-parse HEAD); workingTreeDirty = [bool](git -C $root status --porcelain);
             workingTreeStatus = @(git -C $root status --porcelain);
             sourceFiles = @('project.godot','main.tscn','scripts/main.gd','scripts/factory.gd','export_presets.cfg' | ForEach-Object {

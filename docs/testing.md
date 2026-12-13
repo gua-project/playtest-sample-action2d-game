@@ -10,7 +10,7 @@
 | 最小EXE SDK smoke | `ExeMigrationSmoke`（READMEの明示コマンド） | 専用port18245でheadless起動、正式SDK接続、通常start、move一回の変位 | 明示release/lease/cleanupの保証、走破・探索・Scenario・Trace/Replay・Playtest E2E |
 | Playtest E2E | [接続情報と独立期待値](playtest-handoff.md) | 配布EXEのlaunch/attach、Scenario/Environment、探索、予算・中断・cleanup、Run/Result、Trace/Recording/Replay | サンプルrepoに代替runnerを置かない。統合は未実行 |
 
-Godot4.7、正式Gua.Testing/Gua.Testing.Godot 1.2.0、seed112、bugs=[]が既定。既知バグ比較だけ対応IDを一つ有効化する。ケースの初期条件・手順・期待結果は [test-matrix.md](test-matrix.md)、実行コマンドと依存は [README](../README.md#開発ビルド) を参照する。
+Godot4.7、正式Gua.Testing/Gua.Testing.Godot 1.5.4、seed112、bugs=[]が既定。既知バグ比較だけ対応IDを一つ有効化する。ケースの初期条件・手順・期待結果は [test-matrix.md](test-matrix.md)、実行コマンドと依存は [README](../README.md#開発ビルド) を参照する。
 
 ## 実行方法
 
@@ -31,9 +31,9 @@ source回帰はゲームのSemantic UIと標準Game Inputを使う。モデル�
 
 時計はSDKの`RunClockForAsync`を使用する。完了後のUI/Worldフレームより新しいObserve documentのuiFrame/worldFrameと、登録値のavailable状態を揃えてから判定する。起動時にも同じreadinessを待つ。C# TimeSpanの精度に合わせた時計stepは16.6667msであり、ゲーム側の固定60Hz以外の物理schedulerは持たない。連続移動の固定回帰では同じSDK所有入力を各stepで更新する。更新なしの長時間保持入力契約は未検証。
 
-source起動時にはcore/runtime/Godot plugin各versionが1.2.0、標準入力mapがちょうど3件（move:axis1d、jump:button、interact:button）であることを確認する。Observeの利用不能や環境エラーを既知バグ検出や成功に読み替えない。
+source起動時にはcore/runtime/Godot plugin各versionが1.5.4、標準入力mapがちょうど3件（move:axis1d、jump:button、interact:button）であることを確認する。Observeの利用不能や環境エラーを既知バグ検出や成功に読み替えない。
 
-正本: [source host](https://github.com/gua-project/gua/blob/gua-v1.2.0/bindings/dotnet/src/Gua.Testing.Godot/GodotSceneTestHost.cs)、[共通SDK](https://github.com/gua-project/gua/blob/gua-v1.2.0/bindings/dotnet/src/Gua.Testing/GuaWebSocketContext.cs)、[guarded dispatch](https://github.com/gua-project/gua/blob/gua-v1.2.0/bindings/dotnet/src/Gua.Testing/GuaRemoteGuardedDispatch.cs)。
+正本: [source host](https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing.Godot/GodotSceneTestHost.cs)、[共通SDK](https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing/GuaWebSocketContext.cs)、[guarded dispatch](https://github.com/gua-project/gua/blob/gua-v1.5.4/bindings/dotnet/src/Gua.Testing/GuaRemoteGuardedDispatch.cs)。
 
 ## 保存fixtureと独立期待値
 

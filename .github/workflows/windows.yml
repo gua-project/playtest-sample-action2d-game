@@ -27,12 +27,12 @@ jobs:
         uses: gua-project/gua-tester/link-gua-gdscript-addon@9a819e252d714ecec80d0d206f3c8894cb8a13a1 # v3.2
         with:
           project-path: '.'
-          gua-plugin-tag: gua-v1.2.0
+          gua-plugin-tag: gua-v1.5.4
       - name: Verify pinned dependencies and obtain Windows templates
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force .deps | Out-Null
-          Copy-Item "$env:RUNNER_TEMP/gua-godot-addon-gua-v1.2.0/gua-godot-addon-v1.2.0.zip" .deps/
+          Copy-Item "$env:RUNNER_TEMP/gua-godot-addon-gua-v1.5.4/gua-godot-addon-v1.5.4.zip" .deps/
           ./scripts/install-gua.ps1
           ./scripts/ci-templates.ps1
       - name: Import and internal model checks (not Gua or Playtest E2E)
