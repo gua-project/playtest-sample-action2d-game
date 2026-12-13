@@ -51,7 +51,7 @@ source起動時にはcore/runtime/Godot plugin各versionが1.5.4、標準入力m
 
 各sourceケースのTRXは`output/source-regression-results/`、公式APIのObserve/World/Diagnostics JSON添付は`output/source-regression/`、配布smokeのログとEXE SHAは`output/distribution-smoke/`へ分離する。CIは同じ成果物と配布ZIPをartifactへ保存する。これらは独自のPlaytest Run/Trace形式ではない。
 
-GUI画像・実サイズ・ネイティブ入力・操作感は未検証。Playtest E2Eも未実行であり、内部モデルやsource回帰、配布smokeの成功を昇格させない。音は未実装。SDK不足は具体的な未検証事項として記録し、独自wire/runnerで補完しない。
+GUI画像はREADMEのVisualテスト3画面のみを比較する。実サイズ・ネイティブ入力・操作感は未検証。Playtest E2Eも未実行であり、内部モデルやsource回帰、配布smokeの成功を昇格させない。音は未実装。SDK不足は具体的な未検証事項として記録し、独自wire/runnerで補完しない。
 
 足場端や着地直前の広範なタイミング探索は未実施。モデルT10は着地直前の代表ケース、source X02は足場離脱2/8tick後の代表ケースであり、全タイミングの成立を保証しない。
 
