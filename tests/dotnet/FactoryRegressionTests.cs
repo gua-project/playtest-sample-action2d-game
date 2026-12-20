@@ -17,7 +17,7 @@ public sealed class FactoryRegressionTests
         scene = null!; // A failed constructor must not leave the previous disposed test host.
         var name = string.Concat(TestContext.CurrentContext.Test.Name.Select(c => char.IsLetterOrDigit(c) ? c : '_'));
         directory = Path.Combine(SourceScene.Root, "output", "source-regression", DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff") + "-" + name);
-        scene = new SourceScene(directory);
+        scene = new SourceScene(directory, rawInput: TestContext.CurrentContext.Test.Properties.ContainsKey("RawInput"));
     }
 
     [TearDown]
@@ -26,6 +26,48 @@ public sealed class FactoryRegressionTests
         if (scene == null) return;
         try { scene.Evidence("final"); }
         finally { scene.Dispose(); }
+    }
+
+    [Test, Property("RawInput", "enabled")]
+    public async Task RawKeyboard()
+    {
+        await scene.Start();
+        var start = scene.Position();
+        await scene.Key("KeyD", true);
+        await scene.Step(24);
+        await scene.Key("KeyD", false);
+        var stopped = scene.Position();
+        TestContext.WriteLine($"D: {start} -> {stopped}");
+        Assert.That(stopped.X, Is.GreaterThan(start.X));
+        await scene.Step(5);
+        Assert.That(scene.Position().X, Is.EqualTo(stopped.X));
+
+        foreach (var carrying in new[] { true, false })
+        {
+            await scene.Key("KeyE", true);
+            await scene.Step(3);
+            await scene.Key("KeyE", false);
+            await scene.Step(1);
+            Assert.That(scene.State().GetProperty("carrying").GetBoolean(), Is.EqualTo(carrying));
+        }
+
+        await scene.Key("KeyA", true);
+        await scene.Key("Space", true);
+        await scene.Step(8);
+        await scene.Key("Space", false);
+        await scene.Key("KeyA", false);
+        var airborne = scene.Position();
+        TestContext.WriteLine($"A + Space: {stopped} -> {airborne}");
+        Assert.That(airborne.X, Is.LessThan(stopped.X));
+        Assert.That(airborne.Y, Is.LessThan(stopped.Y));
+        await scene.Step(60);
+        Assert.That(scene.State().GetProperty("grounded").GetBoolean(), Is.True);
+        Assert.That(scene.Position().X, Is.EqualTo(airborne.X));
+
+        await scene.Input("move", 1);
+        await scene.Step(4);
+        await scene.Release();
+        Assert.That(scene.Position().X, Is.GreaterThan(airborne.X));
     }
 
     [Test]
