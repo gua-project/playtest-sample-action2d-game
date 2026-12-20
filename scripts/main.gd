@@ -97,6 +97,8 @@ func setup_gua() -> void:
 		{"id": "interact", "description": "Pick up or place nearby cargo on press", "value_type": "button", "holdable": true, "active": true, "bindings": ["E"]}]
 	if not gua.configure_game_input_actions("factory", actions, true):
 		push_error("Gua action configuration failed")
+	if OS.get_cmdline_user_args().has("--raw-input") and not gua.enable_raw_input():
+		push_error("Gua raw input configuration failed")
 	var port := int(OS.get_environment("GUA_BRIDGE_PORT"))
 	if port == 0:
 		port = 18241

@@ -71,6 +71,8 @@ dotnet test tests/dotnet/Factory.Regression.Tests.csproj --no-restore --filter T
 
 ブリッジは専用 `ws://127.0.0.1:18241`（`GUA_BRIDGE_PORT` で変更可能）。同時実行はポート・保存先を分離してください。通常起動では実時間を固定60Hzの accumulator に反映し、1描画で最大0.1秒を処理します。大きな描画停止による負荷連鎖を抑えるため、実時間と simulation tick は同一とは限りません。
 
+Raw Input は既定で無効です。検証時は Godot のユーザー引数に `-- --raw-input` を指定します。Player Agent への Raw Input 許可は付与しません。source 回帰の `RawKeyboard` は専用ポート 18249 で起動し、`key_down` と `key_up` の間に仮想時計を進めて移動・停止、荷物の取得・設置、移動ジャンプを確認します。ゲームは各 tick でキー状態を読むため、同一 tick 内で押して離す単発入力は取りこぼす場合があります。
+
 `DeliveryFactory.exe -- --fixed-clock` は Gua virtual clock を停止状態で導入し、標準 `clock_run_for` で60Hzの同じゲーム処理を進めます。UI は停止中も動きます。ポーズは物理・コンベア・プレス周期・死亡からの復帰を停止します。入力リースは Gua の実時間で管理され、仮想時計とは別です。
 
 標準 Semantic UI でメニュー、標準 Game Input の `move`（axis1d）、`jump`、`interact` で通常プレイを操作します。World Tree の `robot` / `cargo` / `platform` / `press` / `goal` / `checkpoint` に標準位置を発行します。追加状態は正式 Observe の world owner で登録し、独自の公開範囲判定や「クリア」API は実装していません。Observe は既定の Debug 登録です。Player 公開・非公開の判断は Gua の既存プロトコルに従います。

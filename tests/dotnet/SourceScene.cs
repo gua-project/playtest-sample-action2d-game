@@ -10,7 +10,6 @@ namespace Factory.Regression;
 /// Scenario evaluator, Planner, Trace format or replay scheduler lives here.</summary>
 internal sealed class SourceScene : IDisposable
 {
-    public const int Port = 18241;
     public static readonly string[] Bugs = ["B01_PLATFORM_RESPAWN", "B02_CARGO_LOSS", "B03_DOUBLE_RESULT"];
     public static string Root => Environment.GetEnvironmentVariable("FACTORY_PROJECT_DIR")
         ?? throw new InvalidOperationException("Set FACTORY_PROJECT_DIR to this checkout.");
@@ -20,8 +19,12 @@ internal sealed class SourceScene : IDisposable
     private GuaRemoteGuardedSession? input;
     private readonly HashSet<string> heldInputs = [];
 
-    public SourceScene(string directory, string instance = "scene")
+    public SourceScene(string directory, string instance = "scene", bool rawInput = false)
     {
+        var port = rawInput ? 18249 : 18241;
+        Assert.That(System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties()
+            .GetActiveTcpListeners().Any(endpoint => endpoint.Port == port), Is.False,
+            $"Port {port} occupied; refusing to attach.");
         using (var native = JsonDocument.Parse(GuaBuildInfo.GetJson()))
         {
             Assert.That(native.RootElement.GetProperty("flavor").GetString(), Is.EqualTo("development"));
@@ -39,11 +42,13 @@ internal sealed class SourceScene : IDisposable
         {
             ProjectPath = Root,
             GodotExecutablePath = Environment.GetEnvironmentVariable("GODOT_EXECUTABLE"),
-            BridgeUrl = $"ws://127.0.0.1:{Port}",
+            BridgeUrl = $"ws://127.0.0.1:{port}",
             Headless = true,
-            AdditionalArguments = ["--log-file", Path.Combine(directory, instance + ".log"), "--", "--fixed-clock"],
+            AdditionalArguments = ["--log-file", Path.Combine(directory, instance + ".log"), "--", "--fixed-clock",
+                .. (rawInput ? new[] { "--raw-input" } : Array.Empty<string>())],
             EnvironmentVariables = new Dictionary<string, string>
             {
+                ["GUA_BRIDGE_PORT"] = port.ToString(),
                 ["FACTORY_SAVE_DIR"] = directory, ["APPDATA"] = appData, ["LOCALAPPDATA"] = localData,
             },
         });
@@ -52,7 +57,7 @@ internal sealed class SourceScene : IDisposable
             // Use the common SDK client for Observe/guarded input; the scene
             // host still owns process lifetime. Do not retain an unused socket.
             Host.RemoteContext.Dispose();
-            Client = new GuaWebSocketContext($"ws://127.0.0.1:{Port}");
+            Client = new GuaWebSocketContext($"ws://127.0.0.1:{port}");
             Client.WaitUntilAvailable(TimeSpan.FromSeconds(10));
             var version = Client.GetVersion();
             Assert.That(version.CoreVersion, Is.EqualTo("1.5.4"));
@@ -120,13 +125,22 @@ internal sealed class SourceScene : IDisposable
 
     public async Task Input(string id, object? value = null, bool release = false)
     {
+        await DispatchGameInput(new GuaRemoteGameInputRequest(
+            release ? "release_game_input_action" : "set_game_input_action", id, value, LeaseMs: 30000));
+        if (release) heldInputs.Remove(id); else heldInputs.Add(id);
+    }
+
+    public Task Key(string code, bool down) =>
+        DispatchGameInput(new GuaRemoteGameInputRequest(down ? "key_down" : "key_up", code));
+
+    private async Task DispatchGameInput(GuaRemoteGameInputRequest request)
+    {
         var beforePublication = Client.GetContextStatus();
         input ??= Client.CreateGuardedDispatchSession();
         using var map = JsonDocument.Parse(input.GetGameInputActionsJson());
         var guard = new GuaDispatchGuard(map.RootElement.GetProperty("sessionEpoch").GetUInt64(),
             GuaObservationProfile.Debug, map.RootElement.GetProperty("revision").GetUInt64(), input.SourceId);
-        var attempt = input.SendGameInput(guard, new GuaRemoteGameInputRequest(
-            release ? "release_game_input_action" : "set_game_input_action", id, value, LeaseMs: 30000));
+        var attempt = input.SendGameInput(guard, request);
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
         while (attempt.State == GuaRemoteDispatchState.Enqueued && DateTime.UtcNow < deadline)
         {
@@ -135,7 +149,6 @@ internal sealed class SourceScene : IDisposable
         }
         Assert.That(attempt.State, Is.EqualTo(GuaRemoteDispatchState.Completed), attempt.Error);
         Assert.That(attempt.Completion!.Value.GetProperty("succeeded").GetBoolean(), Is.True);
-        if (release) heldInputs.Remove(id); else heldInputs.Add(id);
         await Published(beforePublication.SessionEpoch);
     }
 
